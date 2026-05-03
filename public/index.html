@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PI Document Helper</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Refresh Button 01-->
+        <div style="text-align:right; margin-bottom:10px;">
+            <button id="refreshBtn" title="Reset Page" style="padding:6px 12px; font-size:12px; cursor:pointer;">
+                🔄 Refresh
+            </button>
+        </div>
+
+        <h1>PI Document Helper</h1>
+
+        <label><strong>Customer Name:</strong></label>
+        <br>
+        <input type="text" id="customerInput" placeholder="Enter customer name">
+        <br><br>
+
+        <label><strong>Market:</strong></label>
+        <br>
+        <input type="text" id="marketInput" placeholder="Enter market (Example: Mexico, US)">
+        <br><br>
+
+        <label><strong>Application Name:</strong></label>
+        <br>
+        <input type="text" id="applicationInput" placeholder="Enter application name">
+        <br><br>
+
+        <label><strong>Application Functionality:</strong></label>
+        <br>
+        <textarea id="functionalityInput" placeholder="Describe what the application does..."></textarea>
+        <br><br>
+
+        <label><strong>Problem Statement:</strong></label>
+        <br>
+        <textarea id="problemInput" placeholder="Enter your problem statement here..."></textarea>
+        <br>
+
+        <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+            <button id="generateBtn" onclick="submitProblem()">Generate PI Document</button>
+            <button onclick="resetPage()" id="bottomRefreshBtn">🔄 Reset</button>
+        </div>
+
+        <div id="loadingSpinner" class="spinner-container" style="display:none;">
+
+            <div class="spinner"></div>
+            <p>Generating PI Document...</p>
+
+        </div>
+
+        <div class="output" id="resultSection" style="display:none;">
+
+            <!--button onclick="downloadExcel()">⬇️ Download Excel</button-->
+            <h3>Generated Output</h3>
+
+            <p><strong>Title:</strong></p>
+            <p id="title"></p>
+
+            <p>
+                <strong>Business Case:</strong>
+                <span class="regen-icon" title="Regenerate">🔄</span>
+            </p>
+            <p id="businessCase"></p>
+
+            <p>
+                <strong>Problem Statement:</strong>
+                <span class="regen-icon" title="Regenerate">🔄</span>
+            </p>
+            <p id="problemStatement"></p>
+
+            <p>
+                <strong>Goal Statement:</strong>
+                <span class="regen-icon" title="Regenerate">🔄</span>
+            </p>
+            <p id="goalStatement"></p>
+
+            <p><strong>In Scope:</strong></p>
+            <p id="inScope"></p>
+
+            <p><strong>Out of Scope:</strong></p>
+            <p id="outOfScope"></p>
+
+            <p><strong>Big Y:</strong></p>
+            <p id="bigY"></p>
+
+            <p><strong>Organizational KPI:</strong></p>
+            <p id="organizationalKPI"></p>
+
+            <p><strong>Expected Benefits:</strong></p>
+            <p id="expectedBenefits"></p>
+
+            <p><strong>Qualitative Benefits:</strong></p>
+            <p id="qualitativeBenefits"></p>
+
+            <p><strong>Quantitative Benefits:</strong></p>
+            <p id="quantitativeBenefits"></p>
+
+            <p><strong>Improvement Contribution:</strong></p>
+            <p id="improvementContribution"></p>
+
+            <p><strong>Improvement Strategy:</strong></p>
+            <p id="improvementStrategy"></p>
+
+            <p><strong>Main Improvement Action:</strong></p>
+            <p id="mainImprovementAction"></p>
+
+            <p><strong>List of Improvements:</strong></p>
+            <p id="listOfImprovements"></p>
+
+            <p><strong>StakeHolders:</strong></p>
+            <p id="stakeHolders"></p>
+
+            <p><strong>Control Plan:</strong></p>
+            <p id="controlPlan"></p>
+
+            <table id="controlPlanTable" border="1"
+                style="width:100%; border-collapse:collapse; text-align:center; margin-top:10px;">
+
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Frequency</th>
+                        <th>Triggered By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <!-- Dynamic rows will be inserted here -->
+                    <!--    <tr>
+
+                       <td id="action1"></td>
+                        <td id="frequency1"></td>
+                        <td id="triggeredBy1"></td>
+                    </tr>
+                    <tr>
+                        <td id="action2"></td>
+                        <td id="frequency2"></td>
+                        <td id="triggeredBy2"></td>
+                    </tr>
+                    <tr>
+                        <td id="action3"></td>
+                        <td id="frequency3"></td>
+                        <td id="triggeredBy3"></td>
+                    </tr>
+                    <tr>
+                        <td id="action4"></td>
+                        <td id="frequency4"></td>
+                        <td id="triggeredBy4"></td>
+                    </tr>
+                    <tr>
+                        <td id="action5"></td>
+                        <td id="frequency5"></td>
+                        <td id="triggeredBy5"></td>
+                    </tr> -->
+                </tbody>
+
+            </table>
+            <p><strong>Project Y (Key Metric):</strong></p>
+            <p id="projectY"></p>
+            <div style="margin-top:25px; text-align:center;">
+
+                <label style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <input type="checkbox" id="validationCheckbox" onchange="toggleProceed()">
+                    <span>I have reviewed the AI-generated content and it looks accurate. Proceed to
+                        implementation.</span>
+                </label>
+
+                <br>
+
+                <button id="proceedBtn" onclick="showImplementationSection()" disabled>
+                    ➡️ Proceed
+                </button>
+
+            </div>
+
+        </div>
+        <div id="implementationSection" style="display:none; margin-top:30px;">
+
+            <h3>Implementation Plan</h3>
+
+            <table id="activityTable" border="1" style="width:100%; border-collapse:collapse; text-align:center;">
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Responsible</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- SECTION 1 -->
+                    <tr class="section-row">
+                        <td colspan="5">[Create Project Charter]</td>
+                    </tr>
+                    <tr>
+                        <td>Define Project Charter</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Define Team Charter</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Identify and calculate Initial Benefits</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+                    <!-- SECTION 2 -->
+                    <tr class="section-row">
+                        <td colspan="5">[Define Improvement Plan]</td>
+                    </tr>
+                    <tr>
+                        <td>Identify improvements</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Create Implementation Plan</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+                    <!-- SECTION 3 -->
+                    <tr class="section-row">
+                        <td colspan="5">[Execute Improvement Plan]</td>
+                    </tr>
+                    <!-- SECTION 3A -->
+                    <tr class="section-row">
+                        <td colspan="5">[Improvement / MVP / Phase]</td>
+                    </tr>
+                    <tr>
+                        <td>Code change, Testing & Implementation</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+                    <!-- SECTION 3B -->
+                    <tr class="section-row">
+                        <td colspan="5">[Control the Process]</td>
+                    </tr>
+                    <tr>
+                        <td>Create a Control Plan</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Execute the improvements and stabilize the new process</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Get Final Results</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Calculate Final Benefits</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Gather and document evidences of implementation</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Get Champion's approval</td>
+                        <td contenteditable="true"></td>
+                        <td><input type="date"></td>
+                        <td><input type="date"></td>
+                        <td class="action-cell">
+                            <button class="icon-btn" onclick="moveUp(this)" title="Move Up">⬆️</button>
+                            <button class="icon-btn" onclick="moveDown(this)" title="Move Down">⬇️</button>
+                            <button class="icon-btn" onclick="insertBelow(this)" title="Insert Below">➕</button>
+                            <button class="icon-btn delete-btn" onclick="deleteRow(this)" title="Delete">🗑️</button>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+            <br>
+
+            <button onclick="addRow()">➕ Add Row</button>
+
+            <br><br>
+
+            <div style="text-align:center;">
+                <button onclick="downloadExcel()">⬇️ Download Excel</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>k
+
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Service Improvement Editor</title>
+
+    <!-- ========================================================= -->
+
+    <!-- LUCKYSHEET CSS FILES                                      -->
+
+    <!-- These provide Excel-like UI styling                       -->
+
+    <!-- ========================================================= -->
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/css/pluginsCss.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/plugins.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/css/luckysheet.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/assets/iconfont/iconfont.css">
+
+    <!-- ========================================================= -->
+
+    <!-- LUCKYSHEET JAVASCRIPT                                     -->
+
+    <!-- This library creates Excel-like spreadsheet in browser    -->
+
+    <!-- ========================================================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/js/plugin.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/luckysheet.umd.js"></script>
+
+    <!-- ========================================================= -->
+
+    <!-- SHEETJS LIBRARY                                           -->
+
+    <!-- Used to READ Excel (.xlsx) files in JavaScript            -->
+
+    <!-- ========================================================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <!-- ========================================================= -->
+
+    <!-- PAGE STYLING                                              -->
+
+    <!-- ========================================================= -->
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f4f7fb;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Excel container */
+        #luckysheet {
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+
+</head>
+
+<body>
+    <!-- 🔥 NEW CODE START: Download Button -->
+    <div style="position:fixed; top:10px; right:20px; z-index:999;">
+        <button onclick="downloadExcel()" style="padding:8px 12px; cursor:pointer;">
+            ⬇️ Download Excel
+        </button>
+    </div>
+    <!-- 🔥 NEW CODE END -->
+    <!-- ========================================================= -->
+
+    <!-- MAIN EXCEL CONTAINER                                      -->
+
+    <!-- Luckysheet will render spreadsheet inside this div        -->
+
+    <!-- ========================================================= -->
+
+    <div id="luckysheet"></div>
+
+    <script>
+
+        //////////////////////////////////////////////////////////////////
+        // MAIN FUNCTION: LOAD EXCEL TEMPLATE
+        //////////////////////////////////////////////////////////////////
+
+        async function loadExcelTemplate() {
+
+            /*
+            STEP 1
+            Load the Excel template from the public folder
+            */
+            const response = await fetch("Service Improvement template.xlsx");
+
+            /*
+            Convert the file into binary format
+            */
+            const buffer = await response.arrayBuffer();
+
+            /*
+            STEP 2
+            Use SheetJS to read the Excel file
+            */
+            const workbook = XLSX.read(buffer, { type: "array" });
+
+            /*
+            This will hold all sheets
+            */
+            const sheets = [];
+
+            /*
+            STEP 3
+            Loop through every sheet in the workbook
+            */
+            workbook.SheetNames.forEach((sheetName, index) => {
+
+                const ws = workbook.Sheets[sheetName];
+
+                /*
+                =================================================
+                GET SHEET RANGE
+                Example: A1:Z200
+                =================================================
+                */
+                const range = XLSX.utils.decode_range(ws["!ref"]);
+
+                /*
+                This array stores all cell data
+                Luckysheet requires this structure
+                */
+                const celldata = [];
+
+                /*
+                =================================================
+                LOOP THROUGH ALL CELLS
+                =================================================
+                */
+
+                for (let r = range.s.r; r <= range.e.r; r++) {
+
+                    for (let c = range.s.c; c <= range.e.c; c++) {
+
+                        const cellAddress = XLSX.utils.encode_cell({ r: r, c: c });
+                        const cell = ws[cellAddress];
+                        console.log(cellAddress, cell);
+
+                        /*
+                        If cell exists, push it to celldata
+                        */
+                        if (cell) {
+
+                            celldata.push({
+
+                                /* Row index */
+                                r: r,
+
+                                /* Column index */
+                                c: c,
+
+                                /* Cell value object */
+                                v: {
+                                    v: cell.v,        // raw value
+                                    m: cell.w,        // formatted value
+                                    ct: { fa: cell.z },  // format type
+
+                                    /* NEW: preserve bold text */
+                                    bl: cell.s && cell.s.font && cell.s.font.bold ? 1 : 0
+                                }
+
+                            });
+
+                        }
+
+                    }
+
+                }
+
+                //////////////////////////////////////////////////////////
+                // STEP 4
+                // PROCESS MERGED CELLS
+                //////////////////////////////////////////////////////////
+
+                const merges = ws["!merges"] || [];
+
+                const mergeConfig = {};
+
+                merges.forEach(m => {
+
+                    const key = m.s.r + "_" + m.s.c;
+
+                    mergeConfig[key] = {
+
+                        r: m.s.r,
+                        c: m.s.c,
+
+                        /* rowspan */
+                        rs: m.e.r - m.s.r + 1,
+
+                        /* colspan */
+                        cs: m.e.c - m.s.c + 1
+
+                    };
+
+                });
+
+                //////////////////////////////////////////////////////////
+                // STEP 5
+                // PROCESS COLUMN WIDTH
+                //////////////////////////////////////////////////////////
+
+                const columnlen = {};
+
+                if (ws["!cols"]) {
+
+                    ws["!cols"].forEach((col, i) => {
+
+                        if (col && col.wpx) {
+
+                            columnlen[i] = { wpx: col.wpx };
+
+                        }
+
+                    });
+
+                }
+
+                //////////////////////////////////////////////////////////
+                // STEP 6
+                // PROCESS ROW HEIGHT
+                //////////////////////////////////////////////////////////
+
+                const rowlen = {};
+
+                if (ws["!rows"]) {
+
+                    ws["!rows"].forEach((row, i) => {
+
+                        if (row && row.hpx) {
+
+                            rowlen[i] = { hpx: row.hpx };
+
+                        }
+
+                    });
+
+                }
+
+                //////////////////////////////////////////////////////////
+                // STEP 7
+                // ADD THIS SHEET TO LUCKYSHEET DATA
+                //////////////////////////////////////////////////////////
+
+                sheets.push({
+
+                    /* Sheet name */
+                    name: sheetName,
+
+                    /* Sheet index */
+                    index: index,
+
+                    /* Set default sheet (Action Plan opens first) */
+                    status: sheetName === "Action Plan" ? 1 : 0,
+
+                    /* Cell data */
+                    celldata: celldata,
+
+                    /* Sheet configuration */
+                    config: {
+                        merge: mergeConfig,
+                        columnlen: columnlen,
+                        rowlen: rowlen
+                    }
+
+                });
+
+            });
+
+            //////////////////////////////////////////////////////////
+            // STEP 8
+            // CREATE LUCKYSHEET SPREADSHEET
+            //////////////////////////////////////////////////////////
+
+            luckysheet.create({
+
+                container: "luckysheet",
+
+                /* Sheet data */
+                data: sheets,
+
+                /* Title */
+                title: "Service Improvement Editor",
+
+                /* Language */
+                lang: "en",
+
+                /* Hide top info bar */
+                showinfobar: false
+
+            });
+            // ✅ Apply formatting AFTER sheet is rendered
+            setTimeout(() => {
+
+                const cells = [
+                    { r: 2, c: 1 }, // B2
+                    { r: 3, c: 3 }, // D4
+                    { r: 3, c: 4 }, // E4
+                    { r: 3, c: 9 }, // J4
+                    { r: 3, c: 11 }, // L4
+                    { r: 3, c: 13 }, // N4
+                    { r: 5, c: 3 }, // D6
+                    { r: 5, c: 9 }, // J6
+                    { r: 9, c: 3 }, // D10
+                    { r: 9, c: 6 }, // G10
+                    { r: 11, c: 3 }, // D12
+                    { r: 11, c: 9 }, // J12
+                    { r: 18, c: 3 }, // D19
+                    { r: 18, c: 9 }, // J19
+                    { r: 19, c: 9 }, // J20
+                    { r: 19, c: 11 }, // L20
+                    { r: 28, c: 3 }, // D29
+                ];
+
+                cells.forEach(cell => {
+
+                    let val = luckysheet.getCellValue(cell.r, cell.c);
+
+                    luckysheet.setCellValue(cell.r, cell.c, {
+                        v: val,
+                        bl: 1,
+                        bg: "#D9D9D9"
+                    });
+
+                });
+
+            }, 500);
+            // 🔥 NEW CODE START: Load AI Data into Excel
+
+            setTimeout(() => {
+
+                const aiData = JSON.parse(localStorage.getItem("piDocumentData"));
+
+                if (!aiData) {
+                    console.log("No AI data found in localStorage");
+                    return;
+                }
+
+                //////////////////////////////////////////////////////
+                // MAP AI DATA → EXCEL CELLS
+                //////////////////////////////////////////////////////
+
+                // Title → E5 (row 5, col 5)
+                luckysheet.setCellValue(4, 4, {
+                    v: aiData.title || "",
+                    bl: 1
+                });
+
+                // Business Case → D6 (row 5, col 3)
+                //luckysheet.setCellValue(5, 3, {
+                //    v: aiData.businessCase || ""
+                //});
+
+                // Problem Statement → D10 (row 9, col 3)
+                //luckysheet.setCellValue(9, 3, {
+                //    v: aiData.problemStatement || ""
+                //});
+
+                // Goal Statement → D12 (row 11, col 3)
+                //luckysheet.setCellValue(11, 3, {
+                //    v: aiData.goalStatement || ""
+                //});
+
+                // In Scope → D19 (row 18, col 3)
+                //luckysheet.setCellValue(18, 3, {
+                //    v: aiData.inScope || ""
+                //});
+
+                // Out of Scope → J19 (row 18, col 9)
+                //luckysheet.setCellValue(18, 9, {
+                //    v: aiData.outOfScope || ""
+                //});
+
+                // Big Y → J20 (row 19, col 9)
+                //luckysheet.setCellValue(19, 9, {
+                //    v: aiData.bigY || ""
+                //});
+
+                // Organizational KPI → L20 (row 19, col 11)
+                //luckysheet.setCellValue(19, 11, {
+                //    v: aiData.organizationalKPI || ""
+                //});
+
+                // Qualitative Benefits → D29 (row 28, col 3)
+                //luckysheet.setCellValue(28, 3, {
+                //    v: aiData.qualitativeBenefits || ""
+                //});
+
+                // Quantitative Benefits → (if you decide later, map it here)
+
+            }, 800);
+
+            // 🔥 NEW CODE END
+
+        }
+
+        /*
+        Load Excel automatically when page opens
+        */
+        window.onload = loadExcelTemplate;
+
+
+
+    </script>
+
+</body>
+
+</html>

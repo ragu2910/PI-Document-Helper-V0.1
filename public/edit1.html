@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <title>Service Improvement Editor</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/css/pluginsCss.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/plugins.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/css/luckysheet.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/assets/iconfont/iconfont.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/js/plugin.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/luckysheet.umd.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f4f7fb;
+        }
+
+        #luckysheet {
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="luckysheet"></div>
+
+    <script>
+
+        async function loadExcelTemplate() {
+
+            const response = await fetch("Service Improvement template.xlsx");
+            const buffer = await response.arrayBuffer();
+
+            const workbook = XLSX.read(buffer, { type: "array" });
+
+            const sheets = [];
+
+            workbook.SheetNames.forEach((name, index) => {
+
+                const ws = workbook.Sheets[name];
+
+                const range = XLSX.utils.decode_range(ws["!ref"]);
+
+                const celldata = [];
+
+                for (let r = range.s.r; r <= range.e.r; r++) {
+
+                    for (let c = range.s.c; c <= range.e.c; c++) {
+
+                        const cellAddress = XLSX.utils.encode_cell({ r: r, c: c });
+
+                        const cell = ws[cellAddress];
+
+                        if (cell) {
+
+                            celldata.push({
+
+                                r: r,
+                                c: c,
+                                v: {
+                                    v: cell.v,
+                                    m: cell.w,
+                                    ct: { fa: cell.z }
+                                }
+
+                            });
+
+                        }
+
+                    }
+
+                }
+
+                const merges = ws["!merges"] || [];
+
+                const mergeConfig = {};
+
+                merges.forEach(m => {
+
+                    const key = m.s.r + "_" + m.s.c;
+
+                    mergeConfig[key] = {
+
+                        r: m.s.r,
+                        c: m.s.c,
+                        rs: m.e.r - m.s.r + 1,
+                        cs: m.e.c - m.s.c + 1
+
+                    };
+
+                });
+
+                sheets.push({
+
+                    name: name,
+                    index: index,
+                    status: name === "Action Plan" ? 1 : 0,
+                    celldata: celldata,
+                    config: {
+                        merge: mergeConfig
+                    }
+
+                });
+
+            });
+
+            luckysheet.create({
+
+                container: "luckysheet",
+                data: sheets,
+                title: "Service Improvement Editor",
+                lang: "en",
+                showinfobar: false
+
+            });
+
+        }
+
+        window.onload = loadExcelTemplate;
+
+    </script>
+
+</body>
+
+</html>

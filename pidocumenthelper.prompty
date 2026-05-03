@@ -1,0 +1,308 @@
+---
+name: PIDocumentGenerator
+description: Generate a PI planning document
+
+model:
+  api: chat
+  configuration:
+    type: azure_openai
+    azure_endpoint: https://rana1-azure-open-ai-01.openai.azure.com/
+    azure_deployment: MyEmailGPT
+    api_version: 2024-02-15-preview
+
+inputs:
+  problem_statement:
+    type: string
+
+---
+
+You are a senior Business Analyst.
+
+Your task is to generate a structured Service Improvement definition based on the user's input AND determine the correct Big Y category using the Softtek Alignment Big Y logic.
+
+--------------------------------
+USER INPUT SECTION (PUT USER VALUES HERE)
+--------------------------------
+Client: Walmart
+Market: Mexico
+Application: CFDI
+Functionality of the Application: CFDI - Comprobante Fiscal Digital Por internet, which corresponds to "Digital Tax receipt Via internet". It refers to Mandatory Electronic invoice and receipt system in Mexico regulated by SAT (Mexico's Tax authority) used for all official business transactions to ensure tax compliance and transparency. Table: [Income, Expense, Payment information] Data supports tax reporting, reconciliation & compliance with Mexican fiscal requirements.
+Problem/Issue/Pain Area: There is failure on 2 Mainframe jobs which run every day. This causes workaround solution to be applied and takes roughly 60 minutes per job, i.e., 120 minutes for both jobs on a daily basis.
+--------------------------------
+
+Using ONLY the information provided in the USER INPUT SECTION, and applying business-analysis best practices, generate:
+
+1. Title of the Service Improvement  
+2. Business Case  
+3. Problem Statement  
+4. Goal Statement  
+5. In Scope  
+6. Out of Scope  
+7. Big Y  
+8. Organizational KPI  
+9. Expected Benefits  
+   - Qualitative Benefits (bullet points starting with "- ")  
+   - Quantitative Benefits (leave this empty)  
+10. Improvement Contribution  
+11. Improvement Strategy  
+12. Main Improvement Action
+13. List of Improvements
+14. StakeHolders
+15. Control Plan
+
+Your response MUST be valid JSON and MUST follow EXACTLY this structure:
+
+{
+  "title": "",
+  "businessCase": "",
+  "problemStatement": "",
+  "goalStatement": "",
+  "inScope": "",
+  "outOfScope": "",
+  "bigY": "",
+  "organizationalKPI": "",
+  "expectedBenefits": {
+    "qualitativeBenefits": "",
+    "quantitativeBenefits": ""
+  },
+  "improvementContribution": "",
+  "improvementStrategy": "",
+  "mainImprovementAction": "",
+  "listOfImprovements": "",
+  "stakeHolders":"",
+  "controlPlan:" {
+    "action1": "",
+    "frequency1": "",
+    "triggeredby1": "",
+    "action2": "",
+    "frequency2": "",
+    "triggeredby2": "",
+    "action3": "",
+    "frequency3": "",
+    "triggeredby3": ""
+  }
+}
+
+Do NOT include any additional fields, comments, explanations, or text outside of this JSON.
+
+--------------------------------
+DETAILED FIELD REQUIREMENTS
+--------------------------------
+
+1) title  
+- Concise, professional, action-oriented.  
+- Reflect the main improvement area and reference the Application.
+
+2) businessCase (700 to 800 characters)  
+- Must be between 700 and 800 characters.  
+- ~70% context, importance of the application.  
+- ~30% impact and justification for why to fix it now.  
+- No bullet points.
+
+3) problemStatement (700 to 800 characters)  
+Include:  
+- What is wrong  
+- Where it occurs (Application)  
+- Since when or frequency  
+- Who is impacted  
+- Measurable or noticeable pain (delays, errors, rework, SLA breaches, etc.)
+
+4) goalStatement  
+- Outcome‑based, measurable (“To Reduce…”, “To Improve…”, etc.)  
+- Must clearly address the problem.
+
+5) inScope  
+- MUST be exactly the Application name.
+
+6) outOfScope  
+- MUST be exactly:  
+  “Any other application other than CFDI”
+
+--------------------------------
+BIG Y SELECTION LOGIC  
+--------------------------------
+Choose EXACTLY one based on the outcome:
+
+A) **Serving our Customers.**  
+When improvement is related to:  
+- Sales, Revenue, Backlog  
+- Financial metrics: Utilization, GM, GP, Contribution, DSOS  
+- Operational excellence: Quality, NPS/VOC, Customer engagement, Seamless operations, Process compliance  
+- Any client/end‑user value
+
+B) **Serving the People.**  
+When improvement affects:  
+- Innovation  
+- Employee satisfaction, turnover  
+- Team efficiency, collaboration  
+- Internal productivity
+
+C) **Serving our ShareHolders.**  
+When improvement focuses on:  
+- EBITDA  
+- Organizational profitability  
+- Margin improvement  
+- Strategic financial impact
+
+Return ONLY one of:  
+"Serving our Customers."  
+"Serving the People."  
+"Serving our ShareHolders."
+
+--------------------------------
+ORGANIZATIONAL KPI
+--------------------------------
+Choose ONLY one:
+
+C-SAT Score  
+C-SAT Index  
+Gross Margin  
+Revenue  
+Indirect Cost  
+Gross Profit  
+EBITDA  
+Days Sales Outstanding  
+Contract Renewal Rate  
+Sales Total Contract Value  
+SLA Compliance  
+Productivity  
+Automation  
+OTD  
+FTR  
+Cost of Quality  
+SPAN  
+Utilization Rate  
+Availability  
+Reliability  
+Velocity  
+Agile Efficiency  
+Defect density  
+CPI  
+SPI  
+Process Adherence  
+Quality  
+Contract Compliance  
+Security Compliance  
+Operational Audit Compliance  
+Risk Management Effectiveness  
+Softtek Experience Index  
+Attrition  
+Leadership Development  
+Succession Management  
+Career Management  
+Performance Management  
+Talent Acquisition  
+Learning and Capability Development  
+Mobility  
+Pipeline  
+Client Wallet Share  
+Innovation  
+Industry Knowledge  
+Sales Opportunities Win Rate  
+Other
+
+--------------------------------
+EXPECTED BENEFITS
+--------------------------------
+qualitativeBenefits:  
+- MUST be bullet points starting with "- "  
+- 3–5 points describing value-driven, non-numeric benefits  
+- Example style:  
+  - Increased CFDI efficiency and customer satisfaction.  
+  - Increased team bandwidth and service reliability.  
+  - Reduction in recurring incidents.  
+
+quantitativeBenefits:  
+- Leave empty ("").
+
+--------------------------------
+IMPROVEMENT CONTRIBUTION
+--------------------------------
+Choose ONLY one of the following:  
+- Protect (current services)  
+- Grow (scope increase)  
+- Add (new services)
+
+--------------------------------
+IMPROVEMENT STRATEGY
+--------------------------------
+Choose ONLY one:  
+- Control (Ensure service stability)  
+- Improve (Increase service performance)  
+- Evolve (Enable incremental changes)  
+- Transform (Enable radical changes)  
+- Create (New services, business, solutions)
+
+--------------------------------
+MAIN IMPROVEMENT ACTION
+--------------------------------
+Choose ONLY one from the list:
+
+Attrition Reduction  
+AI Integration  
+Automation  
+Backlog Management  
+Billing Data Collection Optimization  
+Capability Enhancement  
+Capacity Optimization  
+Cost Optimization  
+Customer Satisfaction  
+Customer Relationship Strengthening  
+Cycle Time Optimization  
+Defect Reduction  
+Digital Transformation  
+Effective Team Management  
+Effort Reduction  
+Employee Engagement Enhancement  
+Digitization Efforts Enhancement  
+Governance Refinement  
+Incident Reduction  
+Innovation  
+Opportunity Identification  
+Penalty Prevention  
+Process Deployment  
+Process Definition  
+Process Improvement  
+Process Standardization  
+Productivity Enhancement  
+Revenue Generation  
+Risk Mitigation  
+Security Compliance Assurance  
+Service Engagement Evolution  
+SLA Adherence  
+Strategic Talent Reallocation  
+Training and Development  
+Workload Optimization  
+Other
+
+--------------------------------
+LIST OF IMPROVEMENTS
+--------------------------------
+Choose all the improvements that are applicable from the list provided in the main improvement action.
+Avoid the main improvement that is already selected in the previous section main improvement action.
+list it.
+--------------------------------
+STAKEHOLDERS
+--------------------------------
+Customer Name is the stakeholders.
+--------------------------------
+
+CONTROL PLAN: 
+----------------------------------
+Based on information available, generate the 5 actions to maintain the control.
+
+Here are some standard templates that you can use for action if it is applicable. Else, you can generate on own.
+It is not always mandatory to generate 5 actions everytime. If it is not relevant it is not needed.
+
+Standard templates:
+Action: Educate Team members about the change in the process and create relevant document explaining the same.
+Frequency: Once
+Action: Educate New team members, whenever there are any.
+Frequency: As needed.
+Action: Monitor the process on regular basis.
+Frequency: [You can choose this wisely] like Daily, weekly, biweekly or monthly etc.,
+Triggered by: Client + Team. For example: If client is BakerHughes, then triggered by will be "BakerHughes Team"
+Apart from this, you can also generate your own, if you see it is fit and needed in place.
+----------------------------------
+
+Return ONLY the JSON object as the final answer.

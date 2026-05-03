@@ -1,0 +1,217 @@
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: lightcyan;
+    /* soft cream page background */
+    margin: 0;
+    padding: 40px;
+    color: #1f2937;
+}
+
+/* Main container */
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: #FFFDF7;
+    /* soft cream container instead of white */
+    padding: 35px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Page title */
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #1F4E79;
+    /* professional blue */
+}
+
+/* Labels (Customer, Market etc.) */
+label {
+    font-weight: 600;
+    color: #1F4E79;
+    /* professional blue */
+    font-size: 14px;
+}
+
+/* Input fields */
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #D6D3C9;
+    font-size: 14px;
+    background-color: #FFFFFF;
+}
+
+/* Textareas */
+textarea {
+    width: 100%;
+    height: 140px;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #D6D3C9;
+    font-size: 14px;
+    resize: vertical;
+    background-color: #FFFFFF;
+}
+
+/* Focus highlight */
+input:focus,
+textarea:focus {
+    outline: none;
+    border-color: #1F4E79;
+    box-shadow: 0 0 4px rgba(31, 78, 121, 0.35);
+}
+
+/* Button */
+button {
+    margin-top: 20px;
+    padding: 12px 24px;
+    font-size: 15px;
+    background-color: #1F4E79;
+    color: #FFFDF7;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background-color: #163B5C;
+}
+
+/* Output section */
+.output {
+    margin-top: 35px;
+    background: #FDF9F1;
+    padding: 25px;
+    border-radius: 6px;
+    border-left: 5px solid #1F4E79;
+}
+
+.output h3 {
+    margin-top: 0;
+    color: #1F4E79;
+}
+
+.output p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+    color: black;
+}
+
+.output p strong {
+    color: brown;
+}
+
+#refreshBtn {
+    background-color: #F3F4F6;
+    border: 1px solid #D1D5DB;
+    border-radius: 5px;
+    color: #1F4E79;
+    transition: 0.2s;
+}
+
+#refreshBtn:hover {
+    background-color: #E5E7EB;
+}
+
+#bottomRefreshBtn {
+    background-color: #E5E7EB;
+    color: #1F4E79;
+}
+
+#bottomRefreshBtn:hover {
+    background-color: #D1D5DB;
+}
+
+.spinner-container {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.spinner {
+    margin: 10px auto;
+    width: 40px;
+    height: 40px;
+    border: 4px solid #E5E7EB;
+    border-top: 4px solid #1F4E79;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner-container p {
+    color: #1F4E79;
+    font-weight: 500;
+}
+
+button:disabled {
+    background-color: #9CA3AF;
+    cursor: not-allowed;
+}
+
+.regen-icon {
+    cursor: pointer;
+    margin-left: 8px;
+    font-size: 14px;
+}
+
+#activityTable td:first-child {
+    background-color: #f5f5f5;
+    font-weight: 500;
+}
+
+/* Action column layout */
+.action-cell {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+}
+
+/* Small icon buttons */
+.icon-btn {
+    padding: 4px 6px;
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    background-color: #2f5d8a;
+    color: white;
+    min-width: 28px;
+}
+
+/* Hover effect */
+.icon-btn:hover {
+    background-color: #1f4668;
+}
+
+/* Delete button (red) */
+.delete-btn {
+    background-color: #c0392b;
+}
+
+.delete-btn:hover {
+    background-color: #922b21;
+}
+
+.section-row td {
+    background-color: #dfe6d3;
+    font-weight: bold;
+    text-align: left;
+    padding: 10px;
+    color: #1F4E79;
+}
